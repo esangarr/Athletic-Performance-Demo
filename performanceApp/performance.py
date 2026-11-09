@@ -134,7 +134,7 @@ def registrar_dia():
     guardar_datos(calendario_datos)
     print(f"\n¡Datos del {fecha_input} guardados exitosamente!")
 
-def generar_grafica():
+
     datos = cargar_datos()
     
     if not datos:
@@ -187,7 +187,7 @@ def generar_grafica():
     # 5. ¡Mostramos la gráfica en pantalla!
     plt.show()
 
-def generar_grafica_semanal():
+def generar_grafica_semanal(month, week, year):
 
     try:
         with open(ARCHIVO_JSON, "r", encoding='utf-8') as archivo:
@@ -197,14 +197,22 @@ def generar_grafica_semanal():
         return
 
     etiquetas_dias = []
+    fechas_semana = []
     sumas_totales = []
 
-    fechas_ordenadas = sorted(datos.keys())
+    for fecha in datos.keys():
+            fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
+            if fecha_obj.year == year or fecha_obj.year == year - 1:
+                if fecha_obj.month == month or fecha_obj.month == month - 1:
+                    if  fecha_obj.isocalendar()[1] == week:
+                        fechas_semana.append(fecha)
+
+    fechas_ordenadas = sorted(fechas_semana)
+    print(fechas_ordenadas)
 
     for fecha in fechas_ordenadas:
         dia_data = datos[fecha]
         
-        # Obtenemos la inicial del día
         fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
         inicial_dia = dias_espanol[fecha_obj.weekday()]
         
@@ -220,35 +228,94 @@ def generar_grafica_semanal():
 
     plt.figure(figsize=(12, 5))
     
-    # 1. Creamos una secuencia de números (0, 1, 2, 3...) igual a la cantidad de días
     posiciones_x = range(len(etiquetas_dias))
     
     # 2. Graficamos usando los números en el eje X para que la línea siempre avance
     plt.plot(posiciones_x, sumas_totales, marker='o', linestyle='-', color='black', linewidth=1.5)
 
-    # 3. Reemplazamos los números por las iniciales de los días
+
     plt.xticks(posiciones_x, etiquetas_dias)
 
-    plt.title('Representación Gráfica de Fatiga', fontsize=14, fontweight='bold')
+    plt.title('Valoración Semanal', fontsize=14, fontweight='bold')
     plt.xlabel('Días', fontsize=12)
     plt.ylabel('Puntuación Total', fontsize=12)
     
     plt.grid(True, linestyle='--', alpha=0.7) 
     plt.tight_layout()
-    plt.ylim(0, 35)
+    plt.ylim(0, 40)
     plt.axhline(y=35/2, color='red', linestyle='--', alpha=0.3)
     plt.show()
 
     print(type(datos))
+
+def generar_grafica_mensual(month, year):
+    """Genera una gráfica con todos los días registrados en un mes y año específicos."""
+    try:
+        with open(ARCHIVO_JSON, "r", encoding='utf-8') as archivo:
+            datos = json.load(archivo)
+    except FileNotFoundError:
+        print("No hay datos para graficar.")
+        return
+
+    etiquetas_dias = []
+    sumas_totales = []
+    fechas_del_mes = []
+
+    for fecha in datos.keys():
+        fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
+        if fecha_obj.month == month and fecha_obj.year == year:
+            fechas_del_mes.append(fecha)
+
+    fechas_ordenadas = sorted(fechas_del_mes)
+
+    if not fechas_ordenadas:
+        print(f"No hay registros para el mes {month} del año {year}.")
+        return
+
+    for fecha in fechas_ordenadas:
+        dia_data = datos[fecha]
+        fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
+        
+        etiqueta = str(fecha_obj.day) 
+        
+        suma_dia = (
+            dia_data.get("sueno", {}).get("valor_numerico", 0) +
+            dia_data.get("apetito", {}).get("valor_numerico", 0) +
+            dia_data.get("animo", {}).get("valor_numerico", 0) +
+            dia_data.get("carga", {}).get("valor_numerico", 0)
+        )
+        
+        etiquetas_dias.append(etiqueta)
+        sumas_totales.append(suma_dia)
+
+    # 4. Configuramos la gráfica
+    plt.figure(figsize=(12, 5))
+    posiciones_x = range(len(etiquetas_dias))
+    
+    plt.plot(posiciones_x, sumas_totales, marker='o', linestyle='-', color='black', linewidth=1.5)
+    
+    # Colocamos los números de los días en el eje X
+    plt.xticks(posiciones_x, etiquetas_dias)
+
+    # Título dinámico que muestra el mes y año consultado
+    plt.title(f'Valoración Mensual ({month}/{year})', fontsize=14, fontweight='bold')
+    plt.xlabel('Día del mes', fontsize=12)
+    plt.ylabel('Puntuación Total', fontsize=12)
+    
+    plt.ylim(0, 45) 
+    plt.axhline(y=22.5, color='red', linestyle='--', alpha=0.4, label='Límite')
+    
+    plt.grid(True, linestyle='--', alpha=0.7) 
+    plt.tight_layout()
+    plt.show()
 
 def get_dataFrame():
     """Devuelve un DataFrame de pandas con los datos del JSON."""
     datos = cargar_datos()
     
     if not datos:
-        return pd.DataFrame()  # Retorna un DataFrame vacío si no hay datos
+        return pd.DataFrame() 
 
-    # Creamos listas para cada columna
     fechas = []
     sueno = []
     apetito = []
@@ -262,7 +329,6 @@ def get_dataFrame():
         animo.append(dia_data.get("animo", {}).get("valor_numerico", 0))
         carga.append(dia_data.get("carga", {}).get("valor_numerico", 0))
 
-    # Creamos el DataFrame
     df = pd.DataFrame({
         "Fecha": fechas,
         "Sueño": sueno,
@@ -278,7 +344,7 @@ def get_dataFrame():
 
     return df
 
-def sim_reg_mes():
+def sim_reg_mes(dias):
     """Simula el registro de un mes completo con datos aleatorios."""
     calendario_datos = cargar_datos()
     
@@ -286,7 +352,7 @@ def sim_reg_mes():
     fecha_actual = datetime.date.today()
     
     # Iteramos sobre los últimos 30 días
-    for i in range(30):
+    for i in range(dias):
         fecha = fecha_actual - datetime.timedelta(days=i)
         fecha_str = fecha.strftime("%Y-%m-%d")
         
@@ -321,9 +387,10 @@ def sim_reg_mes():
 
 
 def main(args=None):
-    ##sim_reg_mes()
+    sim_reg_mes(60)
     get_dataFrame()
-    generar_grafica_semanal()
+    generar_grafica_semanal(1, 2, 2026)
+    generar_grafica_mensual(1, 2026)
     ##registrar_dia()
     ##print_options()
 
