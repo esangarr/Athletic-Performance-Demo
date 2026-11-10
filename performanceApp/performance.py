@@ -187,7 +187,7 @@ def registrar_dia():
     # 5. ¡Mostramos la gráfica en pantalla!
     plt.show()
 
-def generar_grafica_semanal(month, week, year):
+def generar_grafica_semanal(week):
 
     try:
         with open(ARCHIVO_JSON, "r", encoding='utf-8') as archivo:
@@ -200,12 +200,21 @@ def generar_grafica_semanal(month, week, year):
     fechas_semana = []
     sumas_totales = []
 
+    fecha_consulta_str = week # Es jueves
+    fecha_consulta_obj = datetime.datetime.strptime(fecha_consulta_str, "%Y-%m-%d")
+
+    dias_para_lunes = fecha_consulta_obj.weekday()
+    fecha_inicio_semana = fecha_consulta_obj - datetime.timedelta(days=dias_para_lunes)
+
+    fecha_fin_semana = fecha_inicio_semana + datetime.timedelta(days=6)
+
+   
     for fecha in datos.keys():
-            fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
-            if fecha_obj.year == year or fecha_obj.year == year - 1:
-                if fecha_obj.month == month or fecha_obj.month == month - 1:
-                    if  fecha_obj.isocalendar()[1] == week:
-                        fechas_semana.append(fecha)
+        fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
+    
+        # Comprobamos si la fecha del JSON está entre el lunes y el domingo calculados
+        if fecha_inicio_semana <= fecha_obj <= fecha_fin_semana:
+            fechas_semana.append(fecha)
 
     fechas_ordenadas = sorted(fechas_semana)
     print(fechas_ordenadas)
@@ -233,17 +242,16 @@ def generar_grafica_semanal(month, week, year):
     # 2. Graficamos usando los números en el eje X para que la línea siempre avance
     plt.plot(posiciones_x, sumas_totales, marker='o', linestyle='-', color='black', linewidth=1.5)
 
-
     plt.xticks(posiciones_x, etiquetas_dias)
 
-    plt.title('Valoración Semanal', fontsize=14, fontweight='bold')
+    plt.title(f'Valoración Semanal  {fecha_inicio_semana.strftime("%Y-%m-%d")} a {fecha_fin_semana.strftime("%Y-%m-%d")}', fontsize=14, fontweight='bold')
     plt.xlabel('Días', fontsize=12)
     plt.ylabel('Puntuación Total', fontsize=12)
     
     plt.grid(True, linestyle='--', alpha=0.7) 
     plt.tight_layout()
     plt.ylim(0, 40)
-    plt.axhline(y=35/2, color='red', linestyle='--', alpha=0.3)
+    plt.axhline(y=40/2, color='red', linestyle='--', alpha=0.3)
     plt.show()
 
     print(type(datos))
@@ -298,12 +306,12 @@ def generar_grafica_mensual(month, year):
     plt.xticks(posiciones_x, etiquetas_dias)
 
     # Título dinámico que muestra el mes y año consultado
-    plt.title(f'Valoración Mensual ({month}/{year})', fontsize=14, fontweight='bold')
+    plt.title(f'Valoración Mensual ({month:02d}/{year})', fontsize=14, fontweight='bold')
     plt.xlabel('Día del mes', fontsize=12)
     plt.ylabel('Puntuación Total', fontsize=12)
     
-    plt.ylim(0, 45) 
-    plt.axhline(y=22.5, color='red', linestyle='--', alpha=0.4, label='Límite')
+    plt.ylim(0, 40) 
+    plt.axhline(y=20, color='red', linestyle='--', alpha=0.4, label='Límite')
     
     plt.grid(True, linestyle='--', alpha=0.7) 
     plt.tight_layout()
@@ -343,6 +351,51 @@ def get_dataFrame():
     print(df)
 
     return df
+
+def generar_grafica_anual_pandas(df, year):
+    df_anual = df.copy()
+    
+    df_anual['Fecha'] = pd.to_datetime(df_anual['Fecha'])
+    
+    df_anual = df_anual[df_anual['Fecha'].dt.year == year]
+    
+    if df_anual.empty:
+        print(f"No hay registros para el año {year}.")
+        return
+
+    df_anual['Total_Diario'] = df_anual['Sueño'] + df_anual['Apetito'] + df_anual['Ánimo'] + df_anual['Carga Muscular']
+    
+    # 4. Agrupamos por mes y calculamos el promedio
+    # dt.month extrae el número del mes (1 a 12)
+    promedios_mensuales = df_anual.groupby(df_anual['Fecha'].dt.month)['Total_Diario'].mean()
+    
+    # 5. Preparamos los datos para graficar
+    # Pandas agrupa solo los meses que existen. Para que la gráfica siempre muestre los 12 meses,
+    # hacemos un 'reindex' del 1 al 12 y rellenamos con 0 los meses sin datos.
+    promedios_mensuales = promedios_mensuales.reindex(range(1, 13), fill_value=None)
+    
+    meses_nombres = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+    
+    # 6. Creamos la gráfica
+    plt.figure(figsize=(10, 5))
+    posiciones_x = range(12)
+    
+    # Extraemos los valores de nuestra serie de Pandas (.values)
+    plt.plot(posiciones_x, promedios_mensuales.values, marker='s', linestyle='-', color='blue', linewidth=2)
+    
+    plt.xticks(posiciones_x, meses_nombres)
+
+    plt.title(f'Rendimiento Promedio Anual ({year})', fontsize=14, fontweight='bold')
+    plt.xlabel('Meses', fontsize=12)
+    plt.ylabel('Promedio de Fatiga', fontsize=12)
+    
+    plt.ylim(4, 40)
+    plt.axhline(y=(40+4)/2, color='red', linestyle='--', alpha=0.4, label='Límite')
+    
+    plt.grid(True, linestyle='--', alpha=0.7) 
+    plt.tight_layout()
+    plt.show()
+    return df_anual
 
 def sim_reg_mes(dias):
     """Simula el registro de un mes completo con datos aleatorios."""
@@ -387,10 +440,12 @@ def sim_reg_mes(dias):
 
 
 def main(args=None):
-    sim_reg_mes(60)
+    ##sim_reg_mes(365)
     get_dataFrame()
-    generar_grafica_semanal(1, 2, 2026)
-    generar_grafica_mensual(1, 2026)
+    generar_grafica_semanal("2026-11-08")
+    generar_grafica_mensual(10, 2026)
+    generar_grafica_anual_pandas(get_dataFrame(), 2026)
+
     ##registrar_dia()
     ##print_options()
 
