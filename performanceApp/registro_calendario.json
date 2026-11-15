@@ -1,20 +1,20 @@
 {
     "2026-11-14": {
         "sueno": {
-            "valor_numerico": 1,
-            "descripcion": "Muy profundo"
+            "valor_numerico": 3,
+            "descripcion": "Bueno"
         },
         "apetito": {
-            "valor_numerico": 9,
-            "descripcion": "Bastante inapetente"
+            "valor_numerico": 5,
+            "descripcion": "Algo de Apetito"
         },
         "animo": {
-            "valor_numerico": 6,
-            "descripcion": "Algo apático"
+            "valor_numerico": 7,
+            "descripcion": "Apático"
         },
         "carga": {
-            "valor_numerico": 6,
-            "descripcion": "Algo fuerte"
+            "valor_numerico": 4,
+            "descripcion": "Ligera"
         }
     },
     "2026-11-13": {

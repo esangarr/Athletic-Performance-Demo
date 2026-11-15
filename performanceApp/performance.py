@@ -275,8 +275,10 @@ def generar_grafica_mensual_pandas( month, year):
     plt.grid(True, linestyle='--', alpha=0.7) 
     plt.tight_layout()
     plt.show()
+
+    print(df_mes)  
     
-def generar_grafica_anual_pandas( year):
+def generar_grafica_anual_pandas(year):
     df_anual = get_dataFrame().copy()
     
     df_anual['Fecha'] = pd.to_datetime(df_anual['Fecha'])
@@ -321,6 +323,36 @@ def generar_grafica_anual_pandas( year):
     plt.show()
     return df_anual
 
+def generar_excel_datos():
+
+    print("1. Generar Excel de un mes")
+    print("2. Generar Excel de un año")
+
+    opcion = input("Selecciona una opción (1-2): ")
+
+    match opcion:
+        case "1":
+            df_mes = get_dataFrame().copy()
+            df_mes['Fecha'] = pd.to_datetime(df_mes['Fecha'])
+            month = int(input("Ingrese el mes (1-12): "))
+            year = int(input("Ingrese el año: "))
+            mascara = (df_mes['Fecha'].dt.month == month) & (df_mes['Fecha'].dt.year == year)
+            df_mes = df_mes[mascara].sort_values(by='Fecha')
+
+            df_mes.to_csv(f'Datos del mes {month:02d}/{year}.csv', index=False)
+
+        case "2":
+            df_anual = get_dataFrame().copy()
+            df_anual['Fecha'] = pd.to_datetime(df_anual['Fecha'])
+            year = int(input("Ingrese el año: "))
+            mascara = (df_anual['Fecha'].dt.year == year)
+            df_anual = df_anual[mascara].sort_values(by='Fecha')
+
+            df_anual.to_csv(f'Datos del año {year}.csv', index=False)
+
+        case _:
+            print("Opción no válida. Saliendo del programa.")
+
 def borrar_datos():
     """Borra todos los datos del archivo JSON."""
     confirmacion = input("¿Estás seguro de que deseas borrar todos los datos? (s/n): ")
@@ -329,6 +361,8 @@ def borrar_datos():
         print("Todos los datos han sido borrados.")
     else:
         print("Operación cancelada.")
+
+
 
 def sim_reg_mes(dias):
     """Simula el registro de un mes completo con datos aleatorios."""
@@ -378,11 +412,12 @@ def main(args=None):
         print("2. Generar gráfica semanal")
         print("3. Generar gráfica mensual")
         print("4. Generar gráfica anual")
-        print("5. Borrar todos los datos")
-        print("6. Salir")
+        print("5. Generar Excel de datos")
+        print("6. Borrar todos los datos")
+        print("7. Salir")
         print("\n--- Menú Principal ---")
 
-        opcion = input("Selecciona una opción (1-6): ")
+        opcion = input("Selecciona una opción (1-7): ")
 
         match opcion:
             case "1":
@@ -398,9 +433,11 @@ def main(args=None):
                 year = int(input("Ingresa el año (AAAA): "))
                 df = get_dataFrame()
                 generar_grafica_anual_pandas(year)
-            case "5":
-                borrar_datos()
+            case "5":  
+                generar_excel_datos()
             case "6":
+                borrar_datos()
+            case "7":
                 print("Saliendo del programa...")
                 break
             case _:
