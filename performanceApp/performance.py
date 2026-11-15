@@ -82,32 +82,46 @@ def print_options():
             Muy profundo        - 10    Muchisimo apetito     - 10    Eufórico            - 10    Inpercettible        - 10
             """)
         
-def out_range(num, min, max):
+def filter(num, min, max):
     """Si se sale de rango lo mete al rango ya sea como valor máximo o minimo"""
-    if num < min:
-        num = min
-    if num > max:
-        num = max
-    return num
+    try:
+        num = int(num)
+        if num < min:
+            num = min
+        if num > max:
+            num = max   
+        return num
+    except ValueError:
+        print(f"Valor inválido. Se tomara como valor nulo).")
+        return None
 
 def dataInput():
     """Pide los datos al usuario."""
     print("\n--- Ingreso de datos diarios ---")
     print_options()
-    sleep = int(input("Ingresa tu nivel del sueño (1-10): "))
-    hunger = int(input("Ingresa tu apetito (1-10): "))
-    mood = int(input("Ingresa tu estado de animo (1-10): "))
-    load = int(input("Ingresa tu percepcion de la carga (1-10): "))
-    return out_range(sleep,1,10), out_range(hunger,1,10), out_range(mood,1,10), out_range(load,1,10)
+    sleep = filter((input("Ingresa tu nivel del sueño (1-10): ")), 1,10)
+    hunger = filter((input("Ingresa tu nivel del apetito (1-10): ")), 1,10)
+    mood = filter((input("Ingresa tu nivel del ánimo (1-10): ")), 1,10)
+    load = filter((input("Ingresa tu percepción de la carga (1-10): ")), 1,10)
+    return sleep, hunger, mood, load
 
 def registrar_dia():
     """Junta la fecha con los datos y los guarda en el JSON."""
     calendario_datos = cargar_datos()
-    
+
     fecha_input = input("\nIngresa la fecha (AAAA-MM-DD) o presiona Enter para hoy: ")
+
+    if fecha_input:
+        try:
+            datetime.datetime.strptime(fecha_input, "%Y-%m-%d")
+        except ValueError:
+            print("Formato de fecha incorrecto. Se usará la fecha de hoy.")
+            fecha_input = datetime.date.today().strftime("%Y-%m-%d")
+
+    print(f"\n¡Guardando datos para el {fecha_input}!")
     if not fecha_input:
         fecha_input = datetime.date.today().strftime("%Y-%m-%d")
-        
+
     s, h, m, l = dataInput()
     
     # 4. Guardamos el número (para tus futuras gráficas) y el texto (para que sea entendible)
@@ -133,189 +147,6 @@ def registrar_dia():
     # 5. Guardamos en el archivo de texto JSON
     guardar_datos(calendario_datos)
     print(f"\n¡Datos del {fecha_input} guardados exitosamente!")
-
-
-    datos = cargar_datos()
-    
-    if not datos:
-        return # Si no hay datos, no hacemos nada
-
-    fechas = []
-    sumas_totales = []
-
-    # 1. Ordenamos las fechas cronológicamente
-    fechas_ordenadas = sorted(datos.keys())
-
-    # 2. Sumamos los valores de cada día
-    for fecha in fechas_ordenadas:
-        dia_data = datos[fecha]
-        
-        # Obtenemos los valores numéricos y los sumamos
-        # Usamos .get("valor_numerico", 0) por si algún dato llega a faltar, asuma 0
-        suma_dia = (
-            dia_data.get("sueno", {}).get("valor_numerico", 0) +
-            dia_data.get("apetito", {}).get("valor_numerico", 0) +
-            dia_data.get("animo", {}).get("valor_numerico", 0) +
-            dia_data.get("carga", {}).get("valor_numerico", 0)
-        )
-        
-        # Guardamos la fecha para el eje X y la suma para el eje Y
-        fechas.append(fecha)
-        sumas_totales.append(suma_dia)
-
-    # 3. Configuramos la gráfica (estilo similar al de tu imagen)
-    plt.figure(figsize=(10, 5)) # Tamaño de la ventana
-    
-    # Dibujamos la línea con marcadores en cada punto
-    # marker='o' pone los puntitos, linestyle='-' hace la línea continua
-    plt.plot(fechas, sumas_totales, marker='o', linestyle='-', color='black', linewidth=1.5)
-
-    # 4. Personalizamos los ejes y títulos
-    plt.title('Rendimiento', fontsize=14, fontweight='bold')
-    plt.xlabel('Días', fontsize=12)
-    plt.ylabel('Valoración', fontsize=12)
-    
-    # Giramos las fechas del eje X para que no se amontonen si son muchos días
-    plt.xticks(rotation=45)
-    
-    # Agregamos una cuadrícula de fondo igual a la de la imagen 1000031583.jpg
-    plt.grid(True, linestyle='--', alpha=0.7) 
-    
-    # Ajustamos los márgenes para que no se corte nada
-    plt.tight_layout()
-
-    # 5. ¡Mostramos la gráfica en pantalla!
-    plt.show()
-
-def generar_grafica_semanal(week):
-
-    try:
-        with open(ARCHIVO_JSON, "r", encoding='utf-8') as archivo:
-            datos = json.load(archivo)
-    except FileNotFoundError:
-        print("No hay datos para graficar.")
-        return
-
-    etiquetas_dias = []
-    fechas_semana = []
-    sumas_totales = []
-
-    fecha_consulta_str = week # Es jueves
-    fecha_consulta_obj = datetime.datetime.strptime(fecha_consulta_str, "%Y-%m-%d")
-
-    dias_para_lunes = fecha_consulta_obj.weekday()
-    fecha_inicio_semana = fecha_consulta_obj - datetime.timedelta(days=dias_para_lunes)
-
-    fecha_fin_semana = fecha_inicio_semana + datetime.timedelta(days=6)
-
-   
-    for fecha in datos.keys():
-        fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
-    
-        # Comprobamos si la fecha del JSON está entre el lunes y el domingo calculados
-        if fecha_inicio_semana <= fecha_obj <= fecha_fin_semana:
-            fechas_semana.append(fecha)
-
-    fechas_ordenadas = sorted(fechas_semana)
-    print(fechas_ordenadas)
-
-    for fecha in fechas_ordenadas:
-        dia_data = datos[fecha]
-        
-        fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
-        inicial_dia = dias_espanol[fecha_obj.weekday()]
-        
-        suma_dia = (
-            dia_data.get("sueno", {}).get("valor_numerico", 0) +
-            dia_data.get("apetito", {}).get("valor_numerico", 0) +
-            dia_data.get("animo", {}).get("valor_numerico", 0) +
-            dia_data.get("carga", {}).get("valor_numerico", 0)
-        )
-        
-        etiquetas_dias.append(inicial_dia)
-        sumas_totales.append(suma_dia)
-
-    plt.figure(figsize=(12, 5))
-    
-    posiciones_x = range(len(etiquetas_dias))
-    
-    # 2. Graficamos usando los números en el eje X para que la línea siempre avance
-    plt.plot(posiciones_x, sumas_totales, marker='o', linestyle='-', color='black', linewidth=1.5)
-
-    plt.xticks(posiciones_x, etiquetas_dias)
-
-    plt.title(f'Valoración Semanal  {fecha_inicio_semana.strftime("%Y-%m-%d")} a {fecha_fin_semana.strftime("%Y-%m-%d")}', fontsize=14, fontweight='bold')
-    plt.xlabel('Días', fontsize=12)
-    plt.ylabel('Puntuación Total', fontsize=12)
-    
-    plt.grid(True, linestyle='--', alpha=0.7) 
-    plt.tight_layout()
-    plt.ylim(0, 40)
-    plt.axhline(y=40/2, color='red', linestyle='--', alpha=0.3)
-    plt.show()
-
-    print(type(datos))
-
-def generar_grafica_mensual(month, year):
-    """Genera una gráfica con todos los días registrados en un mes y año específicos."""
-    try:
-        with open(ARCHIVO_JSON, "r", encoding='utf-8') as archivo:
-            datos = json.load(archivo)
-    except FileNotFoundError:
-        print("No hay datos para graficar.")
-        return
-
-    etiquetas_dias = []
-    sumas_totales = []
-    fechas_del_mes = []
-
-    for fecha in datos.keys():
-        fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
-        if fecha_obj.month == month and fecha_obj.year == year:
-            fechas_del_mes.append(fecha)
-
-    fechas_ordenadas = sorted(fechas_del_mes)
-
-    if not fechas_ordenadas:
-        print(f"No hay registros para el mes {month} del año {year}.")
-        return
-
-    for fecha in fechas_ordenadas:
-        dia_data = datos[fecha]
-        fecha_obj = datetime.datetime.strptime(fecha, "%Y-%m-%d")
-        
-        etiqueta = str(fecha_obj.day) 
-        
-        suma_dia = (
-            dia_data.get("sueno", {}).get("valor_numerico", 0) +
-            dia_data.get("apetito", {}).get("valor_numerico", 0) +
-            dia_data.get("animo", {}).get("valor_numerico", 0) +
-            dia_data.get("carga", {}).get("valor_numerico", 0)
-        )
-        
-        etiquetas_dias.append(etiqueta)
-        sumas_totales.append(suma_dia)
-
-    # 4. Configuramos la gráfica
-    plt.figure(figsize=(12, 5))
-    posiciones_x = range(len(etiquetas_dias))
-    
-    plt.plot(posiciones_x, sumas_totales, marker='o', linestyle='-', color='black', linewidth=1.5)
-    
-    # Colocamos los números de los días en el eje X
-    plt.xticks(posiciones_x, etiquetas_dias)
-
-    # Título dinámico que muestra el mes y año consultado
-    plt.title(f'Valoración Mensual ({month:02d}/{year})', fontsize=14, fontweight='bold')
-    plt.xlabel('Día del mes', fontsize=12)
-    plt.ylabel('Puntuación Total', fontsize=12)
-    
-    plt.ylim(0, 40) 
-    plt.axhline(y=20, color='red', linestyle='--', alpha=0.4, label='Límite')
-    
-    plt.grid(True, linestyle='--', alpha=0.7) 
-    plt.tight_layout()
-    plt.show()
 
 def get_dataFrame():
     """Devuelve un DataFrame de pandas con los datos del JSON."""
@@ -352,8 +183,101 @@ def get_dataFrame():
 
     return df
 
-def generar_grafica_anual_pandas(df, year):
-    df_anual = df.copy()
+def generar_grafica_semanal_pandas( fecha_consulta_str):
+    # 1. Hacemos una copia y aseguramos que 'Fecha' sea tipo datetime
+    df_semana = get_dataFrame().copy()
+    df_semana['Fecha'] = pd.to_datetime(df_semana['Fecha'])
+    
+    # 2. Calculamos inicio (Lunes) y fin (Domingo) de la semana usando Pandas Timedelta
+    fecha_consulta_obj = pd.to_datetime(fecha_consulta_str)
+    dias_para_lunes = fecha_consulta_obj.weekday()
+    
+    fecha_inicio_semana = fecha_consulta_obj - pd.Timedelta(days=dias_para_lunes)
+    fecha_fin_semana = fecha_inicio_semana + pd.Timedelta(days=6)
+    
+    # 3. Filtramos el DataFrame directamente con una condición (máscara)
+    mascara = (df_semana['Fecha'] >= fecha_inicio_semana) & (df_semana['Fecha'] <= fecha_fin_semana)
+    df_semana = df_semana[mascara].sort_values(by='Fecha')
+    
+    if df_semana.empty:
+        print("No hay datos para esta semana.")
+        return
+
+    # 4. Sumamos todas las columnas en una sola línea
+    columnas_metricas = ['Sueño', 'Apetito', 'Ánimo', 'Carga Muscular']
+    df_semana['Total_Diario'] = df_semana[columnas_metricas].mean(axis=1, skipna=True) * 4
+    
+    # 5. Generamos las etiquetas (L, M, M, J, V, S, D) para el eje X
+    dias_espanol = ["L", "M", "M", "J", "V", "S", "D"]
+    etiquetas_dias = [dias_espanol[fecha.weekday()] for fecha in df_semana['Fecha']]
+    
+    # 6. Graficamos
+    plt.figure(figsize=(12, 5))
+    posiciones_x = range(len(df_semana))
+    
+    plt.plot(posiciones_x, df_semana['Total_Diario'], marker='o', linestyle='-', color='black', linewidth=1.5)
+    plt.xticks(posiciones_x, etiquetas_dias)
+
+    titulo_inicio = fecha_inicio_semana.strftime("%Y-%m-%d")
+    titulo_fin = fecha_fin_semana.strftime("%Y-%m-%d")
+    
+    plt.title(f'Valoración Semanal {titulo_inicio} a {titulo_fin}', fontsize=14, fontweight='bold')
+    plt.xlabel('Días', fontsize=12)
+    plt.ylabel('Puntuación Total', fontsize=12)
+    
+    plt.grid(True, linestyle='--', alpha=0.7) 
+    plt.ylim(0, 40)
+    plt.axhline(y=20, color='red', linestyle='--', alpha=0.3)
+    
+    plt.tight_layout()
+    plt.show()
+
+def generar_grafica_mensual_pandas( month, year):
+    """Genera una gráfica con todos los días registrados en un mes y año específicos usando Pandas."""
+    # 1. Hacemos una copia y aseguramos el formato datetime
+    df_mes = get_dataFrame().copy()
+    df_mes['Fecha'] = pd.to_datetime(df_mes['Fecha'])
+    
+    # 2. Filtramos usando los atributos .dt.month y .dt.year de Pandas
+    mascara = (df_mes['Fecha'].dt.month == month) & (df_mes['Fecha'].dt.year == year)
+    df_mes = df_mes[mascara].sort_values(by='Fecha')
+    
+    # Si el DataFrame filtrado está vacío, avisamos y salimos
+    if df_mes.empty:
+        print(f"No hay registros para el mes {month} del año {year}.")
+        return
+
+    # 3. Sumamos todas las columnas de forma directa (vectorizada)
+    columnas_metricas = ['Sueño', 'Apetito', 'Ánimo', 'Carga Muscular']
+    df_mes['Total_Diario'] = df_mes[columnas_metricas].mean(axis=1, skipna=True) * 4
+    
+    # 4. Extraemos el número de día de las fechas para las etiquetas del eje X
+    # .dt.day saca el número (1 al 31) y .astype(str) lo convierte a texto
+    etiquetas_dias = df_mes['Fecha'].dt.day.astype(str).tolist()
+
+    # 5. Configuramos la gráfica
+    plt.figure(figsize=(12, 5))
+    posiciones_x = range(len(df_mes))
+    
+    plt.plot(posiciones_x, df_mes['Total_Diario'], marker='o', linestyle='-', color='black', linewidth=1.5)
+    
+    # Colocamos los números de los días en el eje X
+    plt.xticks(posiciones_x, etiquetas_dias)
+
+    # Título dinámico que muestra el mes y año consultado
+    plt.title(f'Valoración Mensual ({month:02d}/{year})', fontsize=14, fontweight='bold')
+    plt.xlabel('Día del mes', fontsize=12)
+    plt.ylabel('Puntuación Total', fontsize=12)
+    
+    plt.ylim(0, 40) 
+    plt.axhline(y=20, color='red', linestyle='--', alpha=0.4, label='Límite')
+    
+    plt.grid(True, linestyle='--', alpha=0.7) 
+    plt.tight_layout()
+    plt.show()
+    
+def generar_grafica_anual_pandas( year):
+    df_anual = get_dataFrame().copy()
     
     df_anual['Fecha'] = pd.to_datetime(df_anual['Fecha'])
     
@@ -397,6 +321,15 @@ def generar_grafica_anual_pandas(df, year):
     plt.show()
     return df_anual
 
+def borrar_datos():
+    """Borra todos los datos del archivo JSON."""
+    confirmacion = input("¿Estás seguro de que deseas borrar todos los datos? (s/n): ")
+    if confirmacion.lower() == 's':
+        guardar_datos({})
+        print("Todos los datos han sido borrados.")
+    else:
+        print("Operación cancelada.")
+
 def sim_reg_mes(dias):
     """Simula el registro de un mes completo con datos aleatorios."""
     calendario_datos = cargar_datos()
@@ -437,17 +370,42 @@ def sim_reg_mes(dias):
     guardar_datos(calendario_datos)
     print("Simulación de un mes completa y guardada exitosamente.")
 
-
-
 def main(args=None):
-    ##sim_reg_mes(365)
-    get_dataFrame()
-    generar_grafica_semanal("2026-11-08")
-    generar_grafica_mensual(10, 2026)
-    generar_grafica_anual_pandas(get_dataFrame(), 2026)
 
-    ##registrar_dia()
-    ##print_options()
+    while True:
+        print("\n--- Menú Principal ---")
+        print("1. Registrar datos del día")
+        print("2. Generar gráfica semanal")
+        print("3. Generar gráfica mensual")
+        print("4. Generar gráfica anual")
+        print("5. Borrar todos los datos")
+        print("6. Salir")
+        print("\n--- Menú Principal ---")
+
+        opcion = input("Selecciona una opción (1-6): ")
+
+        match opcion:
+            case "1":
+                registrar_dia()
+            case "2":
+                fecha_consulta = input("Ingresa una fecha de la semana (AAAA-MM-DD): ")
+                generar_grafica_semanal_pandas(fecha_consulta)
+            case "3":
+                mes = int(input("Ingresa el mes (1-12): "))
+                year = int(input("Ingresa el año (AAAA): "))
+                generar_grafica_mensual_pandas(mes, year)
+            case "4":
+                year = int(input("Ingresa el año (AAAA): "))
+                df = get_dataFrame()
+                generar_grafica_anual_pandas(year)
+            case "5":
+                borrar_datos()
+            case "6":
+                print("Saliendo del programa...")
+                break
+            case _:
+                print("Opción no válida. Intenta nuevamente.")
+
 
 if __name__ == "__main__":
     main()
