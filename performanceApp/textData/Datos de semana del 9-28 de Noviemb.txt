@@ -1,0 +1,193 @@
+Datos de semana del 9-21 de Noviembre 2026
+
+ TABLA 
+ -------- Sueño --------               -------- Apetito --------     -------- Ánimo --------      ---- Carga Muscular ---- 
+            Noche en vela       - 10    Totalmente inapetente - 10     Desganado         - 10     Extrema             - 10
+            Apenas dormí        - 9     Bastante inapetente   - 9     Desmotivado         - 9     Fuertísima           - 9
+            Muy inquieto        - 8     Inapetente            - 8     Muy apático         - 8     Muy fuerte           - 8
+            Inquieto            - 7     Comí forzado          - 7     Apático             - 7     Fuerte               - 7
+            Desperte a veces    - 6     Regular               - 6     Algo apático        - 6     Algo fuerte          - 6
+            Superficial         - 5     Algo de Apetito       - 5     Normal              - 5     Moderada             - 5
+            Regular             - 4     Bastante Apetito      - 4     Motivado            - 4     Ligera               - 4
+            Bueno               - 3     Demasiado apetito     - 3     Muy motivado        - 3     Muy debíl            - 3
+            Profundo            - 2     Mucho apetito         - 2     Demasiado motivado  - 2     Demasiado débil      - 2
+            Muy profundo        - 1     Muchisimo apetito      - 1    Eufórico             - 1    Imperceptible        - 1
+
+
+-------- 9 de Noviembre -------- 
+
+Sueño: 2
+Apetito:3 
+Ánimo: 4
+Carga Muscular: 7
+
+-------- 10 de Noviembre -------- 
+
+Sueño: 3
+Apetito: 2
+Ánimo: 3
+Carga Muscular:  7
+
+--------11 de Noviembre -------- 
+
+Sueño: 3
+Apetito: 1
+Ánimo: 5
+Carga Muscular: 8
+
+-------- 12 de Noviembre -------- 
+
+Sueño: 6
+Apetito: 
+Ánimo: 3
+Carga Muscular: 7
+
+-------- 13 de Noviembre -------- 
+
+Sueño: 2
+Apetito: 4
+Ánimo: 3
+Carga Muscular: 6
+
+-------- 14 de Noviembre -------- 
+
+Sueño: 2
+Apetito: 6
+Ánimo: 7
+Carga Muscular: 6
+
+----------------------------------------------------------------
+
+-------- 16 de Noviembre -------- 
+
+Sueño: 3
+Apetito:5 
+Ánimo: 6
+Carga Muscular: 2
+
+-------- 17 de Noviembre -------- 
+
+Sueño: 1
+Apetito: 5
+Ánimo: 2
+Carga Muscular:  4
+
+--------18 de Noviembre -------- 
+
+Sueño: 5
+Apetito: 1
+Ánimo: 2
+Carga Muscular: 7
+
+-------- 19 de Noviembre -------- 
+
+Sueño: 5
+Apetito: 6
+Ánimo: 4
+Carga Muscular: 8
+
+-------- 20 de Noviembre -------- 
+
+Sueño: 2
+Apetito: 4
+Ánimo: 6
+Carga Muscular: 9
+
+-------- 21 de Noviembre -------- 
+
+Sueño: 3
+Apetito: 5
+Ánimo: 2
+Carga Muscular: 7
+
+----------------------------------------------------------------
+
+-------- 23 de Noviembre -------- 
+
+Sueño: 4
+Apetito:3
+Ánimo:4
+Carga Muscular: 6
+
+-------- 24 de Noviembre -------- 
+
+Sueño: 4
+Apetito: 5
+Ánimo: 7
+Carga Muscular: 6
+
+-------- 25 de Noviembre -------- 
+
+Sueño:2
+Apetito: 5
+Ánimo:3
+Carga Muscular: 5
+
+-------- 26 de Noviembre -------- 
+
+Sueño: 2
+Apetito: 4
+Ánimo: 1
+Carga Muscular: 4
+
+-------- 27 de Noviembre -------- 
+
+Sueño: 3
+Apetito: 5
+Ánimo: 4
+Carga Muscular: 5
+
+-------- 28 de Noviembre -------- 
+
+Sueño: 3
+Apetito: 2
+Ánimo: 5
+Carga Muscular: 2
+
+----------------------------------------------------------------
+
+-------- 1 de Diciembre -------- 
+
+Sueño: 5
+Apetito:3
+Ánimo:2
+Carga Muscular: 6
+
+-------- 2 de Diciembre -------- 
+
+Sueño:3
+Apetito:4
+Ánimo: 6
+Carga Muscular: 2
+
+-------- 3 de Diciembre -------- 
+
+Sueño: 4
+Apetito: 2
+Ánimo: 2
+Carga Muscular: 5
+
+-------- 4 de Diciembre -------- 
+
+Sueño: 1
+Apetito: 2
+Ánimo: 4
+Carga Muscular: 3
+
+-------- 5 de Diciembre -------- 
+
+Sueño: 4
+Apetito: 2
+Ánimo: 5
+Carga Muscular: 3
+
+-------- 6 de Diciembre -------- 
+
+Sueño: 5
+Apetito: 3
+Ánimo: 6
+Carga Muscular: 4
+
+
+
+

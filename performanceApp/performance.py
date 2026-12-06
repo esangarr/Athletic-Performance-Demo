@@ -338,8 +338,9 @@ def generar_excel_datos():
             year = int(input("Ingrese el año: "))
             mascara = (df_mes['Fecha'].dt.month == month) & (df_mes['Fecha'].dt.year == year)
             df_mes = df_mes[mascara].sort_values(by='Fecha')
+            print(df_mes)
 
-            df_mes.to_csv(f'Datos del mes {month:02d}/{year}.csv', index=False)
+            df_mes.to_csv(f'Datos del mes {month:02d}-{year}.csv', index=False)
 
         case "2":
             df_anual = get_dataFrame().copy()
@@ -431,7 +432,6 @@ def main(args=None):
                 generar_grafica_mensual_pandas(mes, year)
             case "4":
                 year = int(input("Ingresa el año (AAAA): "))
-                df = get_dataFrame()
                 generar_grafica_anual_pandas(year)
             case "5":  
                 generar_excel_datos()
